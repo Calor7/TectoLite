@@ -490,6 +490,9 @@ describe('sibling junction fills', () => {
         return makeState([west, south, C], { oceanCrustStrategy: 'banded' });
     }
 
+    const sameCycle = (a: Coordinate[], b: Coordinate[]) => [b, [...b].reverse()].some(cand =>
+        cand.some((_, shift) => a.every((pt, i) => close(pt, cand[(i + shift) % cand.length]))));
+
     const junctionIds = (state: AppState) => slabIds(state).filter(id => id.includes('_junction_'));
 
     it('builds a triangular first band, quad later bands and a growing fill at the shared corner', () => {
@@ -538,15 +541,31 @@ describe('sibling junction fills', () => {
         expect(bySlab(h.state(), 'C_junction_g1_g2_20').polygons[0].points).toHaveLength(5);
     });
 
-    // BUG (reported, not fixed): when the corner plate is the larger-id ("q") side of an arm,
-    // the junction endpoint flag is taken from the corner's edge orientation but applied to the
-    // other plate's edge and to the p-oriented midline, so the fill spans to the far ends of the
-    // rift arms instead of the junction.
-    it.fails('anchors the fill at the junction when the corner plate has the larger id', () => {
-        const h = harness(junctionWorld('A', 'B'));
+    // Regression: when the corner plate was the larger-id ("q") side of an arm, the fill used the
+    // other plate's edge, motion and midline orientation and spanned the far ends of the rift arms.
+    it.each([
+        ['both arms', 'A', 'B'],
+        ['the west arm only', 'A', 'Y'],
+        ['the south arm only', 'X', 'B'],
+    ])('anchors the fills at the junction when the corner plate is the larger id on %s', (_label, westId, southId) => {
+        const expected = harness(junctionWorld());
+        const h = harness(junctionWorld(westId, southId));
+        play(expected, 25);
         play(h, 25);
+        expect(junctionIds(h.state())).toEqual(['C_junction_g1_g2_10', 'C_junction_g1_g2_20', 'C_junction_g1_g2_growing']);
+
         const first = bySlab(h.state(), 'C_junction_g1_g2_10').polygons[0].points;
         expect(first[0][0]).toBeCloseTo(0, 6);
         expect(first[0][1]).toBeCloseTo(0, 6);
+        for (const id of junctionIds(h.state())) {
+            const ring = bySlab(h.state(), id).polygons[0].points;
+            const ref = bySlab(expected.state(), id).polygons[0].points;
+            // Same fill as when C is the smaller id on both arms.
+            // Same fill as when C is the smaller id on both arms. Arm order follows plate order,
+            // so the ring may start elsewhere or wind the other way (renderers normalise winding).
+            expect(ring).toHaveLength(ref.length);
+            expect(ring[0]).toEqual(ring.at(-1));
+            expect(sameCycle(ring.slice(0, -1), ref.slice(0, -1))).toBe(true);
+        }
     });
 });

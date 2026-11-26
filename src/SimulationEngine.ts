@@ -802,15 +802,25 @@ export class SimulationEngine {
                         const midlineCurrent = computeMidlinePts(pCurrentPts, qCurrentPts);
 
                         // Collect for junction fill Pass 2 (both plates are corners of this rift).
-                        for (const cornerId of [plate.id, qPlate.id]) {
-                            if (!riftArmsByPlate.has(cornerId)) riftArmsByPlate.set(cornerId, []);
-                            riftArmsByPlate.get(cornerId)!.push({
-                                groupId, plate, polyIdx, pEdges,
-                                qPlate, qPolyIndex, qEdges, groupBirth,
-                                currentEdgePts: cornerId === plate.id ? pCurrentPts : qCurrentPts,
-                                currentMidline: midlineCurrent,
-                            });
-                        }
+                        // Each arm is stored from its corner plate's side: `plate`/`pEdges` are the
+                        // corner's, and the midline is ordered along the corner's edge, so edge and
+                        // midline endpoints line up and the fill follows the corner plate's motion.
+                        const pushArm = (arm: RiftArmInfo) => {
+                            if (!riftArmsByPlate.has(arm.plate.id)) riftArmsByPlate.set(arm.plate.id, []);
+                            riftArmsByPlate.get(arm.plate.id)!.push(arm);
+                        };
+                        pushArm({
+                            groupId, plate, polyIdx, pEdges,
+                            qPlate, qPolyIndex, qEdges, groupBirth,
+                            currentEdgePts: pCurrentPts,
+                            currentMidline: midlineCurrent,
+                        });
+                        pushArm({
+                            groupId, plate: qPlate, polyIdx: qPolyIndex, pEdges: qEdges,
+                            qPlate: plate, qPolyIndex: polyIdx, qEdges: pEdges, groupBirth,
+                            currentEdgePts: qCurrentPts,
+                            currentMidline: computeMidlinePts(qCurrentPts, pCurrentPts),
+                        });
 
                         const latestPerm = getLatestPermanentStrip();
                         let growOuterA: Coordinate[];

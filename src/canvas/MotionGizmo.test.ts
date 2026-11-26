@@ -142,10 +142,12 @@ describe('MotionGizmo interaction', () => {
     it('is inert without a plate', () => {
         const gizmo = new MotionGizmo();
         const projection = linearProjection();
+        expect(gizmo.isDragging()).toBe(false);
         expect(gizmo.hitTest(0, 0, projection, center)).toBeNull();
         expect(gizmo.updateDrag(0, 0, projection, center)).toBeNull();
         expect(gizmo.endDrag()).toBeNull();
         gizmo.startDrag('pole', 0, 0);
+        expect(gizmo.isDragging()).toBe(false);
         const { c2d, ctx } = recordingContext();
         gizmo.render(c2d, projection, center, 6371);
         expect(ctx.save).not.toHaveBeenCalled();

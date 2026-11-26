@@ -492,6 +492,6 @@ export class MotionGizmo {
     }
 
     public isDragging(): boolean {
-        return this.state?.isDragging !== null;
+        return Boolean(this.state?.isDragging);
     }
 }
