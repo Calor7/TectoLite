@@ -4,6 +4,8 @@ All notable changes to TectoLite are documented here.
 
 ## Unreleased
 
+## 1.1.6 - 2026-11-26
+
 ### Added
 
 - The hint at the bottom of the map minimizes to a small Hint button with one click, so it no longer covers the shapes being edited. Hovering the button shows the current hint, and the choice is remembered.
@@ -12,6 +14,7 @@ All notable changes to TectoLite are documented here.
 ### Fixed
 
 - A selected plate edge no longer freezes the map when that plate later has fewer points, after a vertex edit or on a timeline stage with a simpler shape. A drawing error now skips one frame instead of stopping all map updates.
+- Timeline playback stops at the max time set in the footer instead of running past it. Before, only playable geological scenarios stopped at their end.
 
 ## 1.1.5 - 2026-10-03
 
