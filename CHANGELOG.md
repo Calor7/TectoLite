@@ -15,6 +15,8 @@ All notable changes to TectoLite are documented here.
 
 - A selected plate edge no longer freezes the map when that plate later has fewer points, after a vertex edit or on a timeline stage with a simpler shape. A drawing error now skips one frame instead of stopping all map updates.
 - Timeline playback stops at the max time set in the footer instead of running past it. Before, only playable geological scenarios stopped at their end.
+- Banded ocean crust where two rifts meet on one plate now fills the corner at the junction itself. Before, depending on the order the plates were created, the fill could stretch to the far ends of both rifts and cover the plate. Windows packages only; the web version picks this up with its next update.
+- Updated the test and packaging toolchain to clear dependency security advisories.
 
 ## 1.1.5 - 2026-10-03
 
