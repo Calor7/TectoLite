@@ -15,10 +15,10 @@ export default defineConfig({
             thresholds: {
                 // Current measured baseline. Keep CI from regressing while
                 // allowing coverage to be raised incrementally from here.
-                statements: 47,
-                branches: 45,
-                functions: 53,
-                lines: 48
+                statements: 65,
+                branches: 60,
+                functions: 73,
+                lines: 66
             }
         }
     }
