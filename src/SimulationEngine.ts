@@ -118,9 +118,10 @@ export class SimulationEngine {
         const state = this.getState();
         const deltaMa = (deltaMs / 1000) * state.world.timeScale;
 
-        const end = state.world.scenario?.duration;
-        this.update(end === undefined ? deltaMa : Math.max(0, Math.min(deltaMa, end - state.world.currentTime)));
-        if (end !== undefined && this.getState().world.currentTime >= end) {
+        // Playback stops at the scenario duration, or at the user's timeline max.
+        const end = state.world.scenario?.duration ?? state.world.globalOptions.timelineMaxTime ?? 500;
+        this.update(Math.max(0, Math.min(deltaMa, end - state.world.currentTime)));
+        if (this.getState().world.currentTime >= end) {
             this.stop();
             this.setState(s => ({ ...s, world: { ...s.world, isPlaying: false } }));
             return;

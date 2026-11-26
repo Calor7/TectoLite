@@ -109,6 +109,30 @@ describe('continuous ridge simulation integration', () => {
         expect(playback.state().world.riftAxes).toEqual(direct.state().world.riftAxes);
     });
 
+    it('stops playback at the timeline max time when no scenario is loaded', () => {
+        const playback = harness();
+        playback.state().world.timeScale = 5;
+        playback.state().world.globalOptions.timelineMaxTime = 12;
+        let now = 0;
+        const frames: FrameRequestCallback[] = [];
+        vi.spyOn(performance, 'now').mockImplementation(() => now);
+        vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback) => {
+            frames.push(callback);
+            return frames.length;
+        }));
+        vi.stubGlobal('cancelAnimationFrame', vi.fn());
+
+        playback.simulation.toggle();
+        for (let i = 0; i < 6 && frames.length; i++) {
+            now += 1000;
+            frames.shift()!(now);
+        }
+
+        expect(playback.state().world.currentTime).toBe(12);
+        expect(playback.state().world.isPlaying).toBe(false);
+        expect(frames).toHaveLength(0);
+    });
+
     it('rebuilds edited motion at the same time and ignores stale stored isochrons', () => {
         const { simulation, state } = harness();
         simulation.setTime(20);
